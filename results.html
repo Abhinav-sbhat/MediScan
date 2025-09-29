@@ -1,0 +1,336 @@
+{% extends "base.html" %}
+
+{% block title %}Medicine Information - MediScope AI{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Search Info Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-primary">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap">
+                        <div>
+                            {% if search_type == 'image' %}
+                                <h5 class="text-primary mb-1">
+                                    <i class="fas fa-camera me-2"></i>
+                                    Image Analysis Results
+                                </h5>
+                                {% if extracted_text %}
+                                    <p class="text-muted mb-0">
+                                        <strong>Extracted Text:</strong> "{{ extracted_text[:100] }}{% if extracted_text|length > 100 %}...{% endif %}"
+                                    </p>
+                                {% endif %}
+                            {% elif search_type == 'name' %}
+                                <h5 class="text-success mb-1">
+                                    <i class="fas fa-search me-2"></i>
+                                    Search Results for "{{ search_query }}"
+                                </h5>
+                            {% else %}
+                                <h5 class="text-info mb-1">
+                                    <i class="fas fa-pills me-2"></i>
+                                    Medicine Information
+                                </h5>
+                            {% endif %}
+                            <small class="text-muted">
+                                Found {{ results|length }} medicine{{ 's' if results|length != 1 else '' }}
+                            </small>
+                        </div>
+                        <div>
+                            <a href="{{ url_for('index') }}" class="btn btn-outline-primary">
+                                <i class="fas fa-plus me-2"></i>
+                                New Search
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Results -->
+    {% for medicine in results %}
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <!-- Medicine Header -->
+                <div class="card-header bg-primary text-white">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap">
+                        <div>
+                            <h4 class="card-title mb-1">
+                                <i class="fas fa-pills me-2"></i>
+                                {{ medicine.name }}
+                            </h4>
+                            <p class="mb-0">
+                                <strong>Generic:</strong> {{ medicine.generic_name }} | 
+                                <strong>Class:</strong> {{ medicine.therapeutic_class }}
+                            </p>
+                            {% if medicine.brand_names %}
+                                <small>
+                                    <strong>Brand Names:</strong> {{ medicine.brand_names | join(', ') }}
+                                </small>
+                            {% endif %}
+                        </div>
+                        {% if medicine.match_score %}
+                            <div class="text-end">
+                                <span class="badge bg-light text-dark">
+                                    Match: {{ medicine.match_score }}%
+                                </span>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="card-body">
+                    <!-- Purpose & Uses -->
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <div class="border-start border-primary border-4 ps-3">
+                                <h5 class="text-primary">
+                                    <i class="fas fa-bullseye me-2"></i>
+                                    Purpose & Therapeutic Uses
+                                </h5>
+                                <p class="mb-0">{{ medicine.purpose }}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Dosage Information -->
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <div class="border-start border-success border-4 ps-3">
+                                <h5 class="text-success">
+                                    <i class="fas fa-clock me-2"></i>
+                                    Dosage Information
+                                </h5>
+                                {% for patient_type, dosage in medicine.dosage.items() %}
+                                    <div class="mb-2">
+                                        <strong class="text-capitalize">{{ patient_type.replace('_', ' ') }}:</strong>
+                                        <span>{{ dosage }}</span>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Side Effects -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="border-start border-warning border-4 ps-3">
+                                <h5 class="text-warning">
+                                    <i class="fas fa-exclamation-triangle me-2"></i>
+                                    Side Effects
+                                </h5>
+                                <ul class="list-unstyled">
+                                    {% for effect in medicine.side_effects %}
+                                        <li class="mb-1">
+                                            <i class="fas fa-chevron-right text-warning me-2"></i>
+                                            {{ effect }}
+                                        </li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- Precautions -->
+                        <div class="col-md-6">
+                            <div class="border-start border-info border-4 ps-3">
+                                <h5 class="text-info">
+                                    <i class="fas fa-shield-alt me-2"></i>
+                                    Precautions
+                                </h5>
+                                <ul class="list-unstyled">
+                                    {% for precaution in medicine.precautions %}
+                                        <li class="mb-1">
+                                            <i class="fas fa-chevron-right text-info me-2"></i>
+                                            {{ precaution }}
+                                        </li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Drug Interactions -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="border-start border-danger border-4 ps-3">
+                                <h5 class="text-danger">
+                                    <i class="fas fa-exchange-alt me-2"></i>
+                                    Drug Interactions
+                                </h5>
+                                <ul class="list-unstyled">
+                                    {% for interaction in medicine.interactions %}
+                                        <li class="mb-1">
+                                            <i class="fas fa-chevron-right text-danger me-2"></i>
+                                            {{ interaction }}
+                                        </li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- Contraindications -->
+                        <div class="col-md-6">
+                            <div class="border-start border-dark border-4 ps-3">
+                                <h5 class="text-dark">
+                                    <i class="fas fa-ban me-2"></i>
+                                    Contraindications
+                                </h5>
+                                <ul class="list-unstyled">
+                                    {% for contraindication in medicine.contraindications %}
+                                        <li class="mb-1">
+                                            <i class="fas fa-chevron-right text-dark me-2"></i>
+                                            {{ contraindication }}
+                                        </li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Important Safety Alert -->
+                    <div class="alert alert-danger border-danger" role="alert">
+                        <div class="d-flex">
+                            <div class="flex-shrink-0">
+                                <i class="fas fa-exclamation-triangle fs-4"></i>
+                            </div>
+                            <div class="flex-grow-1 ms-3">
+                                <h6 class="alert-heading fw-bold">⚠️ Important Safety Information</h6>
+                                <ul class="mb-0">
+                                    <li>Always consult with your healthcare provider before taking this medication</li>
+                                    <li>Verify the medicine identity with a pharmacist if you have any doubts</li>
+                                    <li>Follow the prescribed dosage exactly as directed by your doctor</li>
+                                    <li>Report any unusual side effects to your healthcare provider immediately</li>
+                                    <li>This information is for educational purposes only and not a substitute for medical advice</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card Footer with Quick Actions -->
+                <div class="card-footer bg-light">
+                    <div class="row g-2">
+                        <div class="col-md-6">
+                            <button class="btn btn-outline-primary btn-sm w-100" onclick="window.print()">
+                                <i class="fas fa-print me-2"></i>
+                                Print Information
+                            </button>
+                        </div>
+                        <div class="col-md-6">
+                            <button class="btn btn-outline-success btn-sm w-100" onclick="shareInfo('{{ medicine.name }}')">
+                                <i class="fas fa-share me-2"></i>
+                                Share Information
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+
+    <!-- Emergency Contact Information -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-phone-alt me-2"></i>
+                        Emergency Contacts
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-4 text-center">
+                            <div class="p-3 bg-danger text-white rounded">
+                                <i class="fas fa-ambulance fs-2 mb-2"></i>
+                                <h6 class="fw-bold">Emergency Services</h6>
+                                <p class="h4 mb-0">911</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4 text-center">
+                            <div class="p-3 bg-warning text-white rounded">
+                                <i class="fas fa-poison fs-2 mb-2"></i>
+                                <h6 class="fw-bold">Poison Control</h6>
+                                <p class="h4 mb-0">1-800-222-1222</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4 text-center">
+                            <div class="p-3 bg-info text-white rounded">
+                                <i class="fas fa-user-md fs-2 mb-2"></i>
+                                <h6 class="fw-bold">Your Doctor</h6>
+                                <p class="mb-0">Contact your healthcare provider for medical advice</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Additional Actions -->
+    <div class="row mb-4">
+        <div class="col-12 text-center">
+            <div class="d-flex gap-3 justify-content-center flex-wrap">
+                <a href="{{ url_for('index') }}" class="btn btn-primary btn-lg">
+                    <i class="fas fa-search me-2"></i>
+                    Search Another Medicine
+                </a>
+                <button class="btn btn-outline-secondary btn-lg" onclick="window.history.back()">
+                    <i class="fas fa-arrow-left me-2"></i>
+                    Go Back
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function shareInfo(medicineName) {
+    if (navigator.share) {
+        navigator.share({
+            title: `Medicine Information: ${medicineName}`,
+            text: `Medicine information for ${medicineName} from MediScope AI`,
+            url: window.location.href
+        }).catch(console.error);
+    } else {
+        // Fallback - copy to clipboard
+        const url = window.location.href;
+        navigator.clipboard.writeText(url).then(() => {
+            alert('Medicine information link copied to clipboard!');
+        }).catch(() => {
+            alert('Unable to share. You can copy this page URL to share the information.');
+        });
+    }
+}
+
+// Print-specific styling
+const printStyles = `
+    @media print {
+        .card-footer, .btn, nav, footer, .alert-danger {
+            display: none !important;
+        }
+        .card {
+            border: 1px solid #333 !important;
+            box-shadow: none !important;
+        }
+        .card-header {
+            background: #f8f9fa !important;
+            color: #333 !important;
+        }
+        body {
+            color: #000 !important;
+            background: #fff !important;
+        }
+    }
+`;
+
+const styleSheet = document.createElement('style');
+styleSheet.textContent = printStyles;
+document.head.appendChild(styleSheet);
+</script>
+{% endblock %}

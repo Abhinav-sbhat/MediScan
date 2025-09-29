@@ -1,0 +1,360 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+    <!-- Hero Section -->
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="text-center mb-5">
+                <div class="display-1 mb-3">💊</div>
+                <h1 class="display-4 fw-bold text-primary mb-3">MediScope AI</h1>
+                <p class="lead text-muted mb-4">
+                    Smart Medicine Identifier and Information System
+                </p>
+                <div class="row g-3 justify-content-center">
+                    <div class="col-auto">
+                        <span class="badge bg-success fs-6">
+                            <i class="fas fa-camera me-1"></i>Image Recognition
+                        </span>
+                    </div>
+                    <div class="col-auto">
+                        <span class="badge bg-info fs-6">
+                            <i class="fas fa-search me-1"></i>Text Search
+                        </span>
+                    </div>
+                    <div class="col-auto">
+                        <span class="badge bg-warning fs-6">
+                            <i class="fas fa-universal-access me-1"></i>Accessible Design
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search Methods -->
+    <div class="row g-4 mb-5">
+        <!-- Image Upload Method -->
+        <div class="col-lg-6">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="card-title mb-0">
+                        <i class="fas fa-camera me-2"></i>
+                        Upload Medicine Image
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted mb-4">
+                        Take a clear photo of your medicine strip, packaging, or tablet and upload it for automatic identification.
+                    </p>
+                    
+                    <form action="{{ url_for('upload_file') }}" method="post" enctype="multipart/form-data" id="uploadForm">
+                        <div class="mb-4">
+                            <label for="fileInput" class="form-label fw-semibold">
+                                Choose Image File
+                            </label>
+                            <input type="file" 
+                                   class="form-control form-control-lg" 
+                                   id="fileInput" 
+                                   name="file" 
+                                   accept="image/*" 
+                                   capture="environment"
+                                   required>
+                            <div class="form-text">
+                                <i class="fas fa-info-circle me-1"></i>
+                                Supported formats: JPG, PNG, GIF (max 16MB)
+                            </div>
+                        </div>
+                        
+                        <!-- Image Preview -->
+                        <div id="imagePreview" class="mb-4" style="display: none;">
+                            <img id="previewImg" src="" alt="Preview" class="img-fluid rounded border" style="max-height: 200px;">
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary btn-lg w-100" id="uploadBtn">
+                            <i class="fas fa-upload me-2"></i>
+                            Analyze Image
+                        </button>
+                    </form>
+                </div>
+                <div class="card-footer bg-light">
+                    <div class="row g-3 text-center">
+                        <div class="col-4">
+                            <i class="fas fa-mobile-alt text-primary fs-4 mb-2 d-block"></i>
+                            <small class="text-muted">Mobile Friendly</small>
+                        </div>
+                        <div class="col-4">
+                            <i class="fas fa-eye text-success fs-4 mb-2 d-block"></i>
+                            <small class="text-muted">OCR Technology</small>
+                        </div>
+                        <div class="col-4">
+                            <i class="fas fa-shield-alt text-info fs-4 mb-2 d-block"></i>
+                            <small class="text-muted">Secure Upload</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Text Search Method -->
+        <div class="col-lg-6">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-header bg-success text-white">
+                    <h4 class="card-title mb-0">
+                        <i class="fas fa-search me-2"></i>
+                        Search by Name
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted mb-4">
+                        Enter the medicine name directly if you can read it clearly from the packaging or prescription.
+                    </p>
+                    
+                    <form action="{{ url_for('search') }}" method="post" id="searchForm">
+                        <div class="mb-4">
+                            <label for="medicineInput" class="form-label fw-semibold">
+                                Medicine Name
+                            </label>
+                            <input type="text" 
+                                   class="form-control form-control-lg" 
+                                   id="medicineInput" 
+                                   name="medicine_name" 
+                                   placeholder="e.g., Paracetamol, Ibuprofen, Amoxicillin..."
+                                   autocomplete="off"
+                                   required>
+                            <div class="form-text">
+                                <i class="fas fa-lightbulb me-1"></i>
+                                You can use generic or brand names
+                            </div>
+                        </div>
+                        
+                        <!-- Quick Suggestions -->
+                        <div class="mb-4">
+                            <div class="fw-semibold mb-2">Popular Medicines:</div>
+                            <div class="d-flex flex-wrap gap-2">
+                                <button type="button" class="btn btn-outline-secondary btn-sm suggestion-btn" data-medicine="Paracetamol">
+                                    Paracetamol
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary btn-sm suggestion-btn" data-medicine="Ibuprofen">
+                                    Ibuprofen
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary btn-sm suggestion-btn" data-medicine="Aspirin">
+                                    Aspirin
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary btn-sm suggestion-btn" data-medicine="Amoxicillin">
+                                    Amoxicillin
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-success btn-lg w-100">
+                            <i class="fas fa-search me-2"></i>
+                            Search Medicine
+                        </button>
+                    </form>
+                </div>
+                <div class="card-footer bg-light">
+                    <div class="row g-3 text-center">
+                        <div class="col-4">
+                            <i class="fas fa-bolt text-warning fs-4 mb-2 d-block"></i>
+                            <small class="text-muted">Instant Results</small>
+                        </div>
+                        <div class="col-4">
+                            <i class="fas fa-spell-check text-primary fs-4 mb-2 d-block"></i>
+                            <small class="text-muted">Smart Matching</small>
+                        </div>
+                        <div class="col-4">
+                            <i class="fas fa-database text-success fs-4 mb-2 d-block"></i>
+                            <small class="text-muted">Comprehensive DB</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Features Section -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="card border-0 bg-light">
+                <div class="card-body py-5">
+                    <div class="text-center mb-4">
+                        <h3 class="fw-bold text-primary">What You'll Get</h3>
+                        <p class="text-muted">Comprehensive medicine information at your fingertips</p>
+                    </div>
+                    
+                    <div class="row g-4">
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+                                    <i class="fas fa-bullseye fs-4"></i>
+                                </div>
+                                <h5>Purpose & Uses</h5>
+                                <p class="text-muted small">Learn what the medicine treats and its therapeutic benefits</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                <div class="bg-success text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+                                    <i class="fas fa-clock fs-4"></i>
+                                </div>
+                                <h5>Dosage Info</h5>
+                                <p class="text-muted small">Get proper dosage instructions and timing guidelines</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                <div class="bg-warning text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+                                    <i class="fas fa-exclamation-triangle fs-4"></i>
+                                </div>
+                                <h5>Side Effects</h5>
+                                <p class="text-muted small">Understand potential side effects and precautions</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                <div class="bg-danger text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+                                    <i class="fas fa-ban fs-4"></i>
+                                </div>
+                                <h5>Interactions</h5>
+                                <p class="text-muted small">Check for drug interactions and contraindications</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tips Section -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="card border-info">
+                <div class="card-header bg-info text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-lightbulb me-2"></i>
+                        Tips for Best Results
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <h6 class="fw-semibold text-primary">📸 For Image Upload:</h6>
+                            <ul class="list-unstyled">
+                                <li class="mb-2">
+                                    <i class="fas fa-check text-success me-2"></i>
+                                    Ensure good lighting and clear focus
+                                </li>
+                                <li class="mb-2">
+                                    <i class="fas fa-check text-success me-2"></i>
+                                    Capture the medicine name clearly
+                                </li>
+                                <li class="mb-2">
+                                    <i class="fas fa-check text-success me-2"></i>
+                                    Avoid shadows and reflections
+                                </li>
+                                <li class="mb-2">
+                                    <i class="fas fa-check text-success me-2"></i>
+                                    Take multiple angles if needed
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="fw-semibold text-success">🔍 For Text Search:</h6>
+                            <ul class="list-unstyled">
+                                <li class="mb-2">
+                                    <i class="fas fa-check text-success me-2"></i>
+                                    Use complete medicine names when possible
+                                </li>
+                                <li class="mb-2">
+                                    <i class="fas fa-check text-success me-2"></i>
+                                    Try both generic and brand names
+                                </li>
+                                <li class="mb-2">
+                                    <i class="fas fa-check text-success me-2"></i>
+                                    Check spelling carefully
+                                </li>
+                                <li class="mb-2">
+                                    <i class="fas fa-check text-success me-2"></i>
+                                    The system handles partial matches
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- About Section -->
+<section id="about" class="bg-secondary py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 text-center">
+                <h3 class="fw-bold mb-4">About MediScope AI</h3>
+                <p class="lead mb-4">
+                    MediScope AI empowers individuals to understand their medications clearly, 
+                    reducing the risk of misuse and promoting medication safety for everyone.
+                </p>
+                <div class="row g-4 mt-3">
+                    <div class="col-md-4">
+                        <i class="fas fa-users fs-1 text-primary mb-3"></i>
+                        <h5>Accessible to All</h5>
+                        <p class="text-muted">Designed for diverse user groups including elderly and visually impaired</p>
+                    </div>
+                    <div class="col-md-4">
+                        <i class="fas fa-shield-alt fs-1 text-success mb-3"></i>
+                        <h5>Safety First</h5>
+                        <p class="text-muted">Promotes medication safety with comprehensive warnings and interactions</p>
+                    </div>
+                    <div class="col-md-4">
+                        <i class="fas fa-graduation-cap fs-1 text-info mb-3"></i>
+                        <h5>Health Education</h5>
+                        <p class="text-muted">Increases health literacy through clear, understandable information</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Image preview functionality
+document.getElementById('fileInput').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            document.getElementById('previewImg').src = e.target.result;
+            document.getElementById('imagePreview').style.display = 'block';
+        };
+        reader.readAsDataURL(file);
+    } else {
+        document.getElementById('imagePreview').style.display = 'none';
+    }
+});
+
+// Medicine suggestion buttons
+document.querySelectorAll('.suggestion-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        document.getElementById('medicineInput').value = this.dataset.medicine;
+    });
+});
+
+// Form validation and loading states
+document.getElementById('uploadForm').addEventListener('submit', function() {
+    const btn = document.getElementById('uploadBtn');
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Processing...';
+    btn.disabled = true;
+});
+
+document.getElementById('searchForm').addEventListener('submit', function() {
+    const btn = this.querySelector('button[type="submit"]');
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Searching...';
+    btn.disabled = true;
+});
+</script>
+{% endblock %}
